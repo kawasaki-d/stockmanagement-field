@@ -430,6 +430,19 @@ table.pl td.gb,table.pl td.gp{font-weight:600; background:#f6f7f9}
 #dslate small{display:block; font-size:calc(11px*var(--fz,1)); font-weight:600; opacity:.85}
 #dgal,#dlibl{flex:1; min-height:48px; border-radius:var(--r); border:1px solid var(--accent); background:var(--panel); color:var(--accent);
   font-size:calc(14px*var(--fz,1)); font-weight:700; line-height:1.25; display:flex; flex-direction:column; align-items:center; justify-content:center; position:relative; cursor:pointer; text-align:center; padding:4px 8px}
+#ddwg{flex:1; min-height:48px; border-radius:var(--r); border:1px solid #2f7d4f; background:#eef8f1; color:#1d6a3c;
+  font-size:calc(14px*var(--fz,1)); font-weight:700; line-height:1.25; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:4px 8px}
+#ddwg small{display:block; font-size:calc(11px*var(--fz,1)); font-weight:600; opacity:.85}
+#dwv{position:fixed; inset:0; z-index:350; background:#111; display:none; flex-direction:column}
+#dwv.on{display:flex}
+#dwvh{display:flex; align-items:center; gap:8px; padding:8px 10px; padding-top:calc(8px + env(safe-area-inset-top,0px)); background:#1d1d1d; color:#eee; flex-wrap:wrap}
+#dwvh b{flex:1; min-width:120px; font-size:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+#dwvh button{min-height:40px; padding:0 14px; border-radius:8px; border:1px solid #555; background:#2a2a2a; color:#eee; font-size:14px; font-weight:700}
+#dwvh button[hidden]{display:none}
+#dwvh #dwvn{font-size:13px; color:#bbb}
+#dwvb{flex:1; position:relative; overflow:hidden; background:#fff; touch-action:none}
+#dwvimg{position:absolute; left:0; top:0; transform-origin:0 0; max-width:none; user-select:none; -webkit-user-select:none; -webkit-user-drag:none; pointer-events:none}
+#dwvhint{font-size:11px; color:#aaa; background:#1d1d1d; text-align:center; padding:4px 8px calc(4px + env(safe-area-inset-bottom,0px))}
 #dgal small,#dlibl small{display:block; font-size:calc(11px*var(--fz,1)); font-weight:600; opacity:.85}
 #startcam{display:block; flex:1; min-height:54px; margin:0; border-radius:var(--r);
   border:1px solid var(--accent); background:var(--accent); color:#fff; font-size:calc(15px*var(--fz,1)); font-weight:700}
@@ -891,6 +904,7 @@ table.pl td.gb,table.pl td.gp{font-weight:600; background:#f6f7f9}
       </div>
       <button id="camsh" aria-label="撮影"></button>
       <div class="cbtns">
+        <button id="camdwg" class="cbtn" hidden>図面</button>
         <button id="camtorch" class="cbtn" aria-pressed="false">ライト</button>
         <button id="camflip" class="cbtn ico" aria-label="前と後ろのカメラを切り替える"><svg viewBox="0 0 32 32" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.5a2.5 2.5 0 0 1 2.5-2.5h3l2-3h9l2 3h3a2.5 2.5 0 0 1 2.5 2.5v13a2.5 2.5 0 0 1-2.5 2.5h-19A2.5 2.5 0 0 1 4 24.5z"/><path d="M11 17a5 5 0 0 1 9.2-2.6"/><path d="M20.6 11.6v3.2h-3.2"/><path d="M21 19.5a5 5 0 0 1-9.2 2.6"/><path d="M11.4 25v-3.2h3.2"/></svg></button>
         <label id="camnat" class="cbtn">純正カメラ<input type="file" accept="image/*" capture="environment" id="camfile" class="offscreen"></label>
@@ -927,11 +941,13 @@ table.pl td.gb,table.pl td.gp{font-weight:600; background:#f6f7f9}
   <div class="dbtns"><button id="partx" class="sub">閉じる</button></div></div></div>
 <div id="dlg" class="modal"><div class="mbox"><h4 id="dlgt"></h4><div id="dlgb"></div><div class="dbtns" id="dlgx"></div></div></div>
 <div id="busy" class="modal"><div class="mbox"><h4 id="busyt"></h4><div class="eprogbar"><i id="busyb"></i></div></div></div>
+<div id="dwv"><div id="dwvh"><button id="dwvx">✕　閉じる</button><b id="dwvt"></b><button id="dwvp" aria-label="前の図面">‹</button><span id="dwvn"></span><button id="dwvq" aria-label="次の図面">›</button><button id="dwvf">全体</button></div>
+  <div id="dwvb"><img id="dwvimg" alt="" draggable="false"></div><div id="dwvhint">2本指で拡大・1本指で移動・2回タップで拡大／全体</div></div>
 <div id="toast"></div>
 
 <script>
 const DATA = {"title": "練習用：サンプル浄化センター（架空のデータ）", "practice": true, "assets": [{"no": "S-001", "name": "No.1汚水ポンプ（練習）", "fac": "サンプル浄化センター", "place": "ポンプ棟_B1F_ポンプ室", "spec": "水中汚水ポンプ φ150 3.7kW（架空の仕様）", "ki": "", "tanto": "", "items": [{"hz": "状態（部品）", "b": "", "bc": "01", "p": "本体ケーシング", "pc": "01", "k": "発錆・腐食", "d1": "", "o1": "無;小;中;大", "o2": "無;少;中;多"}, {"hz": "状態（部品）", "b": "", "bc": "01", "p": "本体ケーシング", "pc": "01", "k": "変形・損傷", "d1": "", "o1": "無;小;中;大", "o2": "無;少;中;多"}, {"hz": "状態（部品）", "b": "", "bc": "01", "p": "羽根車", "pc": "02", "k": "摩耗", "d1": "点検口から見える範囲（練習用）", "o1": "無;小;中;大", "o2": "無;少;中;多"}, {"hz": "状態（部品）", "b": "", "bc": "01", "p": "電動機", "pc": "03", "k": "発錆・腐食", "d1": "", "o1": "無;小;中;大", "o2": "無;少;中;多"}, {"hz": "状態（部品）", "b": "", "bc": "01", "p": "電動機", "pc": "03", "k": "振動（がたつき）", "d1": "測定：両振幅50μm以下（練習用の値）", "o1": "5;4;3;2;1", "o2": ""}, {"hz": "状態（部品）", "b": "", "bc": "01", "p": "電動機", "pc": "03", "k": "異音", "d1": "", "o1": "5;4;3;2;1", "o2": ""}, {"hz": "状態（部品）", "b": "", "bc": "01", "p": "電動機", "pc": "03", "k": "電流値", "d1": "定格電流は操作盤で確認する（練習用）", "o1": "5;4;3;2;1", "o2": ""}]}, {"no": "S-002", "name": "No.2汚水ポンプ（練習）", "fac": "サンプル浄化センター", "place": "ポンプ棟_B1F_ポンプ室", "spec": "水中汚水ポンプ φ150 3.7kW（架空の仕様）", "ki": "", "tanto": "", "items": [{"hz": "状態（部品）", "b": "", "bc": "01", "p": "本体ケーシング", "pc": "01", "k": "発錆・腐食", "d1": "", "o1": "無;小;中;大", "o2": "無;少;中;多"}, {"hz": "状態（部品）", "b": "", "bc": "01", "p": "本体ケーシング", "pc": "01", "k": "変形・損傷", "d1": "", "o1": "無;小;中;大", "o2": "無;少;中;多"}, {"hz": "状態（部品）", "b": "", "bc": "01", "p": "羽根車", "pc": "02", "k": "摩耗", "d1": "点検口から見える範囲（練習用）", "o1": "無;小;中;大", "o2": "無;少;中;多"}, {"hz": "状態（部品）", "b": "", "bc": "01", "p": "電動機", "pc": "03", "k": "発錆・腐食", "d1": "", "o1": "無;小;中;大", "o2": "無;少;中;多"}, {"hz": "状態（部品）", "b": "", "bc": "01", "p": "電動機", "pc": "03", "k": "振動（がたつき）", "d1": "測定：両振幅50μm以下（練習用の値）", "o1": "5;4;3;2;1", "o2": ""}, {"hz": "状態（部品）", "b": "", "bc": "01", "p": "電動機", "pc": "03", "k": "異音", "d1": "", "o1": "5;4;3;2;1", "o2": ""}, {"hz": "状態（部品）", "b": "", "bc": "01", "p": "電動機", "pc": "03", "k": "電流値", "d1": "定格電流は操作盤で確認する（練習用）", "o1": "5;4;3;2;1", "o2": ""}]}, {"no": "S-003", "name": "沈砂池流入ゲート（練習）", "fac": "サンプル浄化センター", "place": "沈砂池棟_1F", "spec": "ステンレス製スライドゲート（架空の仕様）", "ki": "", "tanto": "", "items": [{"hz": "状態（設備）", "b": "部位全部", "bc": "01", "p": "全体", "pc": "01", "k": "発錆・腐食", "d1": "", "o1": "無;小;中;大", "o2": "無;少;中;多"}, {"hz": "状態（設備）", "b": "部位全部", "bc": "01", "p": "全体", "pc": "01", "k": "変形・損傷", "d1": "", "o1": "無;小;中;大", "o2": "無;少;中;多"}, {"hz": "状態（設備）", "b": "部位全部", "bc": "01", "p": "全体", "pc": "01", "k": "動作状況", "d1": "", "o1": "5;4;3;2;1", "o2": ""}]}, {"no": "S-004", "name": "1号吐出弁（練習）", "fac": "サンプル浄化センター", "place": "ポンプ棟_B1F_ポンプ室", "spec": "電動バタフライ弁 φ150（架空の仕様）", "ki": "", "tanto": "", "items": [{"hz": "事後", "b": "部位全部", "bc": "01", "p": "全体", "pc": "01", "k": "銘板", "d1": "銘板（型式・製造番号）を撮影", "o1": "", "o2": ""}, {"hz": "事後", "b": "部位全部", "bc": "01", "p": "全体", "pc": "01", "k": "特記箇所", "d1": "錆・損傷など特筆すべき箇所を撮影", "o1": "", "o2": ""}]}, {"no": "S-005", "name": "換気ファン（練習）", "fac": "サンプルポンプ場", "place": "ポンプ場_1F_電気室", "spec": "有圧換気扇 φ300（架空の仕様）", "ki": "", "tanto": "", "items": [{"hz": "事後", "b": "部位全部", "bc": "01", "p": "全体", "pc": "01", "k": "銘板", "d1": "銘板（型式・製造番号）を撮影", "o1": "", "o2": ""}, {"hz": "事後", "b": "部位全部", "bc": "01", "p": "全体", "pc": "01", "k": "特記箇所", "d1": "錆・損傷など特筆すべき箇所を撮影", "o1": "", "o2": ""}]}, {"no": "S-006", "name": "No.1雨水ポンプ（練習）", "fac": "サンプルポンプ場", "place": "ポンプ場_B1F", "spec": "水中汚水ポンプ φ150 3.7kW（架空の仕様）", "ki": "", "tanto": "", "items": [{"hz": "状態（部品）", "b": "", "bc": "01", "p": "本体ケーシング", "pc": "01", "k": "発錆・腐食", "d1": "", "o1": "無;小;中;大", "o2": "無;少;中;多"}, {"hz": "状態（部品）", "b": "", "bc": "01", "p": "本体ケーシング", "pc": "01", "k": "変形・損傷", "d1": "", "o1": "無;小;中;大", "o2": "無;少;中;多"}, {"hz": "状態（部品）", "b": "", "bc": "01", "p": "羽根車", "pc": "02", "k": "摩耗", "d1": "点検口から見える範囲（練習用）", "o1": "無;小;中;大", "o2": "無;少;中;多"}, {"hz": "状態（部品）", "b": "", "bc": "01", "p": "電動機", "pc": "03", "k": "発錆・腐食", "d1": "", "o1": "無;小;中;大", "o2": "無;少;中;多"}, {"hz": "状態（部品）", "b": "", "bc": "01", "p": "電動機", "pc": "03", "k": "振動（がたつき）", "d1": "測定：両振幅50μm以下（練習用の値）", "o1": "5;4;3;2;1", "o2": ""}, {"hz": "状態（部品）", "b": "", "bc": "01", "p": "電動機", "pc": "03", "k": "異音", "d1": "", "o1": "5;4;3;2;1", "o2": ""}, {"hz": "状態（部品）", "b": "", "bc": "01", "p": "電動機", "pc": "03", "k": "電流値", "d1": "定格電流は操作盤で確認する（練習用）", "o1": "5;4;3;2;1", "o2": ""}]}]};          // 練習用の架空案件。初回起動時に1回だけ案件として登録する
-const BUILD='2026-10-16 16:47', BUILDV='2026-10-16_1647';
+const BUILD='2026-12-08 11:23', BUILDV='2026-12-08_1123';
 const freshST=()=>({items:{},done:{},notes:{},photos:{},exported:{},saved:{},seq:0,dc:{},noteExp:{},cfg:{p:'0',ex:'500'},cfgv:3});
 /* この iPad の設定（案件をまたいで共通） */
 let DEV={user:'', nameInFiles:true, fz:1, camLand:true};
@@ -1567,6 +1583,7 @@ document.addEventListener('visibilitychange',async()=>{
 });
 function camBars(){
   const gs=groupsOf(CUR);
+  $('#camdwg').hidden=!dwOf(CUR);
   const g = CAMZEN===2 ? '__n' : CAMZEN ? '__z' : (isU(CAMKEY) ? '__u' : gOfKey(CUR,CAMKEY));
   const curIt = CURITEM(CUR,CAMKEY);
   const B=n=>n?` <i class="bdg">${n}</i>`:'';
@@ -1863,6 +1880,7 @@ function open_(i, keepScroll){
       <button id="startcam">📷　この機器の撮影を始める</button>
       <button id="dslate">📸 デジカメ<small id="dcinfo">${nd?'記録 '+nd+'回':'カチンコを出す'}</small></button>
     </div>
+    ${dwOf(CUR)?`<div class="camrow"><button id="ddwg">📐　部品の図面を見る<small>${esc(CUR.dw)}</small></button></div>`:''}
     <div class="camrow">
       <button id="dgal">🖼　写真一覧・移動<small>${nPhotos(CUR._i)}枚</small></button>
       <label id="dlibl">写真アプリから取り込む<small>複数可・未分類に入ります</small><input type="file" accept="image/*" multiple id="dlib" class="offscreen"></label>
@@ -1948,6 +1966,7 @@ $('#dbody').addEventListener('click',e=>{
   }
   if(e.target.closest('#dslate')){ slateOpen(); return; }
   if(e.target.closest('#dgal')){ galOpen(CUR._i); return; }
+  if(e.target.closest('#ddwg')){ dwOpen(CUR); return; }
   if(e.target.closest('[data-unsort]')){ galOpen(CUR._i, photosOf(CUR._i,UKEY(CUR._i))); return; }   // 未分類を選んだ状態で写真一覧を開く
 });
 /* 写真アプリから取り込む（機器の未分類へ入れて、選んだ状態で写真一覧を開く → 移動先を選ぶ） */
@@ -2516,6 +2535,7 @@ async function doBackup(){
     label:i=>`${i+1}/${parts.length}　写真 ${parts[i].ents.filter(e=>e.k==='o').length}枚・約 ${mb(parts[i].est)}`,
     build:async(i,prog)=>{
       const E=[{name:'stmn-backup.json', data:meta(i)}]; let k=0, nbad=0;
+      if(i===0) for(const [di,d] of (P.dws||[]).entries()) for(const [j,key] of d.k.entries()){ try{ const b=await get('blobs',key); if(b) E.push({name:'drawings/'+di+'-'+j+(b.type==='image/png'?'.png':'.jpg'), data:b}); }catch(e){} }
       for(const e of parts[i].ents){ k++; prog(k,parts[i].ents.length,'まとめています');
         const p=ST.photos[e.id]; if(!p) continue;
         let b=null; try{ b= e.k==='o' ? await getSafe(e.id) : await ensureThumb(e.id); }catch(err){}
@@ -2558,12 +2578,22 @@ async function restoreFiles(files){
   if(r==='x') return;
   await restoreInto(r[0]==='m'? matches[+r.slice(1)] : null, proj, st, loc, fp);
 }
+/* バックアップの図面を、戻し先の案件のキーで入れ直す */
+async function dwRestore(pid, proj, loc){
+  const list=[];
+  for(const [di,d] of (proj.dws||[]).entries()){ const imgs=[];
+    for(let j=0;j<(d.k||[]).length;j++){ for(const [x,t] of [['.jpg','image/jpeg'],['.png','image/png']]){ const nm='drawings/'+di+'-'+j+x, z=loc.get(nm); if(!z) continue; try{ imgs.push(await zipEntry(z,nm,t)); }catch(e){} } }
+    if(imgs.length) list.push({n:d.n, imgs}); }
+  return list.length? await dwStore(pid, list) : null;
+}
 async function restoreInto(target, proj, st, loc, fp){
   let pid, tST;
-  if(target){ pid=target.pid; if(P&&P.pid===pid) await saveNow(); tST=Object.assign(freshST(), (await get('meta','ST:'+pid))||{}); }
+  if(target){ pid=target.pid; if(P&&P.pid===pid) await saveNow(); tST=Object.assign(freshST(), (await get('meta','ST:'+pid))||{});
+    if(!(target.dws&&target.dws.length) && proj.dws&&proj.dws.length){ try{ const dw=await dwRestore(pid, proj, loc); if(dw){ const tp=await get('projects',pid); tp.dws=dw; await put('projects',pid,tp); if(P&&P.pid===pid) P.dws=dw; } }catch(e){ nlog('戻す：図面を戻せない '+(e&&e.message||e)); } } }
   else {
     pid='p'+Date.now().toString(36);
     const np=JSON.parse(JSON.stringify(proj)); np.pid=pid; np.created=Date.now(); np.fp=fp; delete np.sample; delete np.used;
+    delete np.dws; try{ const dw=await dwRestore(pid, proj, loc); if(dw) np.dws=dw; }catch(e){ nlog('戻す：図面を戻せない '+(e&&e.message||e)); }
     await put('projects',pid,np);
     tST=freshST(); tST.cfg=Object.assign(tST.cfg, st.cfg||{}); tST.cfgv=3; if(st.sort) tST.sort=st.sort; if(st.fac) tST.fac=st.fac;
   }
@@ -2689,6 +2719,7 @@ async function delProject(pid){
   if(!confirm('案件「'+p.title+'」を削除します。\n写真 '+ids.length+' 枚（うち未書き出し '+ux+' 枚）・チェック・特記事項もすべて消えます。\n元に戻せません。')) return;
   if(ux && !confirm('まだ書き出していない写真が '+ux+' 枚あります。\n本当に削除してよいですか？')) return;
   for(const id of ids){ await del('blobs',id); try{ await del('blobs','t:'+id); }catch(e){} for(const c of [urlCache,thumbCache]) if(c[id]){ URL.revokeObjectURL(c[id]); delete c[id]; } }
+  for(const d of (p.dws||[])) for(const k of d.k){ try{ await del('blobs',k); }catch(e){} }
   await del('meta','ST:'+pid); await del('projects',pid);
   if((await get('meta','cur'))===pid) await del('meta','cur');
   if(P&&P.pid===pid){ P=null; A=[]; ST=freshST(); }
@@ -2771,6 +2802,49 @@ async function unzipText(z,name){
   } else if(e.method!==0) throw new Error('未対応の圧縮形式です。');
   return new TextDecoder('utf-8').decode(out);
 }
+async function unzipBin(z,name){
+  const e=z.m[name]; if(!e) return null;
+  const st=e.lo+30+z.dv.getUint16(e.lo+26,true)+z.dv.getUint16(e.lo+28,true);
+  const raw=z.u8.subarray(st, st+e.cs);
+  if(e.method===0) return raw.slice();
+  if(e.method===8){ if(typeof DecompressionStream==='undefined') throw new Error('この端末では図面を読めません。');
+    return new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()); }
+  throw new Error('未対応の圧縮形式です。');
+}
+/* 相対パス（../drawings/x.xml）を zip の中のパスにする */
+function zpath(base,t){ if(t[0]==='/') return t.slice(1); const a=base.split('/'); a.pop(); for(const x of t.split('/')){ if(x==='..') a.pop(); else if(x&&x!=='.') a.push(x); } return a.join('/'); }
+const relsOf=f=>{ const a=f.split('/'), n=a.pop(); return a.join('/')+'/_rels/'+n+'.rels'; };
+/* 「図面」シート：A列＝図面名。その行から下に貼った画像を、その図面の画像として読む（2026-12-08 追加） */
+async function readDwgSheet(z, sheets, rmap, txt, ss){
+  const sh=sheets.find(s=>s.name==='図面'); if(!sh) return [];
+  const sp=zpath('xl/workbook.xml', rmap[sh.rid]||''); const sx=await unzipText(z,sp); if(!sx) return [];
+  const names=[];
+  tags(XP(sx),'c').forEach(c=>{ const ref=c.getAttribute('r')||''; if(!/^A\d+$/.test(ref)) return;
+    const t=c.getAttribute('t'), v=tags(c,'v')[0]; let val= t==='s'? (ss[+(v&&v.textContent)]||'') : t==='inlineStr'? txt(c) : (v?v.textContent:'');
+    val=String(val).trim(); const row=+ref.slice(1)-1; if(val && row>0) names.push({row,n:val}); });
+  names.sort((a,b)=>a.row-b.row);
+  const rx=await unzipText(z,relsOf(sp)); if(!rx || !names.length) return [];
+  const dr=tags(XP(rx),'Relationship').find(r=>/\/drawing$/.test(r.getAttribute('Type')||'')); if(!dr) return [];
+  const dp=zpath(sp, dr.getAttribute('Target')), dx=await unzipText(z,dp); if(!dx) return [];
+  const drx=await unzipText(z,relsOf(dp)); const dm={}; if(drx) tags(XP(drx),'Relationship').forEach(r=>dm[r.getAttribute('Id')]=zpath(dp,r.getAttribute('Target')));
+  const out=names.map(x=>({n:x.n, row:x.row, imgs:[]}));
+  const D=XP(dx), anchors=[...D.documentElement.children].filter(e=>/Anchor$/.test(e.localName));
+  const items=[];
+  for(const an of anchors){
+    const fr=tags(an,'from')[0], row=fr? +(tags(fr,'row')[0]||{}).textContent||0 : 0, col=fr? +(tags(fr,'col')[0]||{}).textContent||0 : 0;
+    const bl=tags(an,'blip')[0]; if(!bl) continue;
+    const rid=bl.getAttribute('r:embed')||bl.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','embed');
+    const mp=dm[rid]; if(!mp) continue; items.push({row,col,mp});
+  }
+  items.sort((a,b)=>a.row-b.row||a.col-b.col);
+  for(const it of items){
+    let o=out[0]; for(const x of out) if(x.row<=it.row) o=x;
+    const b=await unzipBin(z,it.mp); if(!b) continue;
+    const ext=(it.mp.split('.').pop()||'').toLowerCase();
+    o.imgs.push({b, t: ext==='png'?'image/png' : ext==='gif'?'image/gif' : 'image/jpeg'});
+  }
+  return out.filter(x=>x.imgs.length).map(x=>({n:x.n, imgs:x.imgs}));
+}
 const XP=t=>new DOMParser().parseFromString(t,'application/xml');
 const tags=(n,t)=>[...n.getElementsByTagNameNS(XNS,t)];
 const colIdx=r=>{ const s=r.replace(/\d+/g,''); let n=0; for(const ch of s) n=n*26+(ch.charCodeAt(0)-64); return n-1; };
@@ -2787,6 +2861,7 @@ async function readXlsx(buf){
   const ss= ssx ? tags(XP(ssx),'si').map(txt) : [];
   const doc=XP(await unzipText(z,'xl/'+tgt));
   const rows=[];
+  try{ rows.dws=await readDwgSheet(z, sheets, rmap, txt, ss); }catch(e){ rows.dwErr=String(e&&e.message||e); rows.dws=[]; }
   tags(doc,'row').forEach(r=>{
     const ri=(+r.getAttribute('r')||rows.length+1)-1, row=rows[ri]=rows[ri]||[];
     tags(r,'c').forEach(c=>{
@@ -2798,7 +2873,7 @@ async function readXlsx(buf){
       row[ref? colIdx(ref) : row.length]=val;
     });
   });
-  return Array.from(rows,r=>r||[]);
+  const out=Array.from(rows,r=>r||[]); out.dws=rows.dws||[]; out.dwErr=rows.dwErr; return out;
 }
 function readCsv(buf){
   let text; const u8=new Uint8Array(buf);
@@ -2833,6 +2908,7 @@ function parseImport(rows, fname){
     const tani=g(r,'調査単位');
     const key=no+'\u0001'+nm;
     if(!map.has(key)) map.set(key,{no, name:nm, ki:g(r,'機番'), sc:'', fac:g(r,'施設名'), place:g(r,'設置場所'), spec:g(r,'形式・仕様'), tanto:g(r,'担当者'), items:[]});
+    if(!map.get(key).dw && g(r,'図面')) map.get(key).dw=g(r,'図面');
     map.get(key).items.push({
       hz: g(r,'保全区分') || (tani==='設備'?'設備単位':tani==='部品'?'部品単位':tani),
       b: g(r,'部位名称') || (tani==='設備'?'部位全部':''), bc:g(r,'部位コード'),
@@ -2850,8 +2926,12 @@ function parseImport(rows, fname){
     }
   }
   if(!assets.length) errors.push('取り込める行がありませんでした。');
+  const dws=rows.dws||[], dn=new Set(dws.map(d=>d.n));
+  if(rows.dwErr) warns.push('図面を読めませんでした（'+rows.dwErr+'）。図面なしで取り込みます。');
+  const miss=[...new Set(assets.filter(a=>a.dw && !dn.has(a.dw)).map(a=>a.dw))];
+  if(miss.length) warns.push('「図面」シートに無い図面名：'+miss.join('、')+'（その機器は図面なし）');
   const title=String(fname||'').replace(/\.(xlsx|csv)$/i,'').replace(/^取込データ[_＿]?/,'') || '新しい案件';
-  return {errors, warns, assets, nItems:n, title};
+  return {errors, warns, assets, nItems:n, title, dws};
 }
 let IMP=null;
 function showImport(r){
@@ -2864,6 +2944,7 @@ function showImport(r){
     <tr><td>機器</td><td><b>${r.assets.length}</b> 台　／　確認項目 <b>${r.nItems}</b></td></tr>
     <tr><td>施設</td><td>${Object.entries(fc).map(([k,v])=>esc(k)+'（'+v+'）').join('<br>')}</td></tr>
     <tr><td>保全区分</td><td>${Object.keys(hz).map(esc).join('、')||'—'}</td></tr>
+    ${(r.dws&&r.dws.length)?`<tr><td>部品の図面</td><td><b>${r.dws.length}</b> 枚（図面を見られる機器 ${r.assets.filter(a=>a.dw&&r.dws.some(d=>d.n===a.dw)).length} 台）</td></tr>`:''}
     <tr><td>機器の例</td><td>${r.assets.slice(0,3).map(a=>esc(a.no+'　'+a.name)).join('<br>')}</td></tr></table>`+
     (r.errors.length? '<div class="err">'+r.errors.map(esc).join('<br>')+'</div>':'')+
     (r.warns.length? '<div class="err" style="border-color:var(--line);background:var(--bg)">'+r.warns.slice(0,8).map(esc).join('<br>')+(r.warns.length>8?'<br>…ほか '+(r.warns.length-8)+' 件':'')+'</div>':'');
@@ -2886,10 +2967,65 @@ $('#impok').addEventListener('click',async()=>{
   if(same && !confirm('同じ名前の案件がすでにあります。別の案件として追加しますか？')) return;
   const pid='p'+Date.now().toString(36);
   const np={pid,title,created:Date.now(),assets:IMP.assets,facNames:{}}; np.fp=fpOf(np);
+  try{ if(IMP.dws&&IMP.dws.length) np.dws=await dwStore(pid, IMP.dws.map(d=>({n:d.n, imgs:d.imgs.map(x=>new Blob([x.b],{type:x.t}))}))); }
+  catch(e){ alert('図面を保存できませんでした。端末の空き容量を確認してください。\n'+(e&&e.message||e)); return; }
   try{ await put('projects',pid,np); }catch(e){ alert('案件を保存できませんでした。端末の空き容量を確認してください。\n'+(e&&e.message||e)); return; }
   $('#imp').classList.remove('on'); IMP=null;
   await openProject(pid);
 });
+
+/* ---------- 部品の図面（blobs の dw:<pid>:<図面>-<枚>。案件には {n, k:[キー]} だけ持つ） ---------- */
+async function dwStore(pid, list){
+  const out=[];
+  for(const [i,d] of list.entries()){ const ks=[];
+    for(const [j,b] of d.imgs.entries()){ const k='dw:'+pid+':'+i+'-'+j; await put('blobs',k,b); ks.push(k); }
+    out.push({n:d.n, k:ks}); }
+  return out;
+}
+const dwOf=a=> (P&&P.dws&&a&&a.dw) ? P.dws.find(d=>d.n===a.dw)||null : null;
+let DWV={urls:[],i:0,s:1,x:0,y:0,iw:1,ih:1,fit:1}; const DWP=new Map(); let DWG=null, DWTAP=0, DWMOV=0;
+function dwApply(){ $('#dwvimg').style.transform=`translate(${DWV.x}px,${DWV.y}px) scale(${DWV.s})`; }
+function dwFit(){ const b=$('#dwvb').getBoundingClientRect(); if(!b.width||!b.height) return;
+  const s=Math.min(b.width/DWV.iw, b.height/DWV.ih); DWV.fit=s; DWV.s=s; DWV.x=(b.width-DWV.iw*s)/2; DWV.y=(b.height-DWV.ih*s)/2; dwApply(); }
+function dwZoom(f,cx,cy){ const ns=Math.max(DWV.fit*0.8, Math.min(DWV.fit*12, DWV.s*f)); f=ns/DWV.s;
+  DWV.x=cx-(cx-DWV.x)*f; DWV.y=cy-(cy-DWV.y)*f; DWV.s=ns; dwApply(); }
+async function dwOpen(a){
+  const d=dwOf(a); if(!d){ toast('この機器には図面がありません',2000); return; }
+  const urls=[]; for(const k of d.k){ try{ const b=await get('blobs',k); if(b) urls.push(URL.createObjectURL(b)); }catch(e){} }
+  if(!urls.length){ toast('図面のデータを読めません。取込データを入れ直してください',3500); return; }
+  dwClose(true); DWV.urls=urls; DWV.i=0;
+  $('#dwvt').textContent=d.n+'　（'+a.no+'　'+a.name+'）';
+  $('#dwv').classList.add('on'); dwShow();
+}
+function dwShow(){
+  const n=DWV.urls.length, im=$('#dwvimg');
+  $('#dwvp').hidden=$('#dwvq').hidden=$('#dwvn').hidden= n<2; $('#dwvn').textContent=(DWV.i+1)+' / '+n;
+  im.onload=()=>{ DWV.iw=im.naturalWidth||1; DWV.ih=im.naturalHeight||1; dwFit(); };
+  im.src=DWV.urls[DWV.i];
+}
+function dwClose(keep){ DWV.urls.forEach(u=>URL.revokeObjectURL(u)); DWV.urls=[]; DWP.clear(); DWG=null; if(!keep){ $('#dwv').classList.remove('on'); $('#dwvimg').removeAttribute('src'); } }
+$('#dwvx').addEventListener('click',()=>dwClose());
+$('#dwvf').addEventListener('click',dwFit);
+$('#dwvp').addEventListener('click',()=>{ if(DWV.i>0){ DWV.i--; dwShow(); } });
+$('#dwvq').addEventListener('click',()=>{ if(DWV.i<DWV.urls.length-1){ DWV.i++; dwShow(); } });
+(function(){ const box=$('#dwvb');
+  const rel=e=>{ const r=box.getBoundingClientRect(); return [e.clientX-r.left, e.clientY-r.top]; };
+  const geo=()=>{ const ps=[...DWP.values()]; if(ps.length<2) return null;
+    return {d:Math.hypot(ps[0][0]-ps[1][0], ps[0][1]-ps[1][1]), m:[(ps[0][0]+ps[1][0])/2, (ps[0][1]+ps[1][1])/2]}; };
+  box.addEventListener('pointerdown',e=>{ e.preventDefault(); try{ box.setPointerCapture(e.pointerId); }catch(_){} DWP.set(e.pointerId, rel(e)); DWG=geo(); DWMOV=0; });
+  box.addEventListener('pointermove',e=>{ if(!DWP.has(e.pointerId)) return; e.preventDefault();
+    const o=DWP.get(e.pointerId), p=rel(e); DWP.set(e.pointerId,p);
+    if(DWP.size===1){ DWV.x+=p[0]-o[0]; DWV.y+=p[1]-o[1]; DWMOV+=Math.abs(p[0]-o[0])+Math.abs(p[1]-o[1]); dwApply(); return; }
+    const g=geo(); if(g && DWG){ DWV.x+=g.m[0]-DWG.m[0]; DWV.y+=g.m[1]-DWG.m[1]; if(DWG.d>0) dwZoom(g.d/DWG.d, g.m[0], g.m[1]); else dwApply(); DWMOV+=99; }
+    DWG=g; });
+  const up=e=>{ if(!DWP.has(e.pointerId)) return; const p=DWP.get(e.pointerId); const single=DWP.size===1; DWP.delete(e.pointerId); DWG=geo();
+    if(single && DWMOV<10 && e.type==='pointerup'){ const t=Date.now();
+      if(t-DWTAP<350){ DWTAP=0; if(DWV.s>DWV.fit*1.05) dwFit(); else dwZoom(3,p[0],p[1]); } else DWTAP=t; } };
+  box.addEventListener('pointerup',up); box.addEventListener('pointercancel',up);
+  box.addEventListener('wheel',e=>{ e.preventDefault(); const p=rel(e); dwZoom(e.deltaY<0?1.2:1/1.2, p[0], p[1]); },{passive:false});
+  window.addEventListener('resize',()=>{ if($('#dwv').classList.contains('on')) dwFit(); });
+})();
+$('#camdwg').addEventListener('click',()=>{ if(CUR) dwOpen(CUR); });
 
 /* ---------- 練習用の架空案件を1回だけ入れる ---------- */
 function practiceProject(){
